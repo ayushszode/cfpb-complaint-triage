@@ -11,6 +11,8 @@ question). It is a triage aid for a person to check, not a tool that decides leg
   tested on later ones. The flag cut-off is chosen on validation data and applied unchanged to test data.
 - **Outputs:** metrics, error examples, a web dashboard, a Streamlit app, and files for a Power BI report.
 
+**Live app:** https://cmjlpstakoskkgsxoegw2q.streamlit.app
+
 ![Project overview](docs/pipeline.png)
 
 ![Results dashboard](docs/dashboard.png)
@@ -24,7 +26,7 @@ light or dark mode).
 |---|---|
 | Data prep, labelling, training, evaluation, tests (18) | Done, run on the real CFPB data. Results below, in `out/metrics.json` |
 | Web dashboard (`dashboard/index.html`) | Built and checked in a real browser (light, dark, phone width, hover, keyboard) |
-| Streamlit app (`app.py`) | Deployed on Streamlit Community Cloud from this repository and running (screenshot below). The code paths were also tested against the real trained models with a stand-in for Streamlit |
+| Streamlit app (`app.py`) | Live on Streamlit Community Cloud: https://cmjlpstakoskkgsxoegw2q.streamlit.app (screenshot below; it can take a few seconds to wake up). The code paths were also tested against the real trained models with a stand-in for Streamlit |
 | Power BI report | Not built. `powerbi/POWER_BI_GUIDE.md` has the data model, DAX and pages |
 
 ## How to run
