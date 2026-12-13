@@ -158,6 +158,11 @@ def main():
         "narrative_snippet": df["narrative"].str.replace(r"\s+", " ", regex=True).str[:SNIP],
     })
     out.to_csv(os.path.join(a.out_dir, "scored_complaints.csv"), index=False)
+    # Small file (1,000 highest-scoring TEST complaints) so the app's Review queue works without the big file.
+    (out[out["split"] == "test"].sort_values("p_high", ascending=False).head(1000)
+        [["complaint_id", "date_received", "split", "product_group", "issue", "risk_true",
+          "p_high", "flagged", "narrative_snippet"]]
+        .to_csv(os.path.join(a.out_dir, "review_queue_test.csv"), index=False))
     monthly = (out.assign(true_high=(out["risk_true"] == "high").astype(int),
                           caught=((out["risk_true"] == "high") & (out["flagged"] == 1)).astype(int))
                   .groupby(["month", "split", "product_group"], as_index=False)

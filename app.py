@@ -49,8 +49,12 @@ def priority(p_high, meta):
 
 @st.cache_data
 def load_scored():
-    path = os.path.join(OUT, "scored_complaints.csv")
-    return pd.read_csv(path, parse_dates=["date_received"]) if os.path.exists(path) else None
+    """Full scored file if present, otherwise the small review-queue file that ships with the repo."""
+    for name in ("scored_complaints.csv", "review_queue_test.csv"):
+        path = os.path.join(OUT, name)
+        if os.path.exists(path):
+            return pd.read_csv(path, parse_dates=["date_received"])
+    return None
 
 
 if not os.path.exists(os.path.join(MODELS, "risk_model.joblib")):
@@ -114,7 +118,7 @@ with tab1:
 with tab2:
     scored = load_scored()
     if scored is None:
-        st.info("Run 03_train.py to create out/scored_complaints.csv.")
+        st.info("Run 03_train.py to create out/review_queue_test.csv.")
     else:
         view = scored[scored["split"] == "test"]
         groups = sorted(view["product_group"].unique())

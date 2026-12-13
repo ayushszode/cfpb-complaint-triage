@@ -30,7 +30,7 @@ light or dark mode).
 ## How to run
 
 ```
-pip install -r requirements.txt
+pip install -r requirements.txt          # Python 3.11 or newer
 
 # 1. Make a sample. These are the two CFPB narrative exports used in the real run.
 python 01_prepare.py --input CCDB_Export_4_November_2022_through_August_2023.csv \
@@ -48,6 +48,7 @@ streamlit run app.py
 python dashboard/build_dashboard.py
 
 # Tests (use made-up data, not real complaints)
+pip install -r requirements-dev.txt
 python -m pytest
 ```
 
