@@ -37,37 +37,68 @@ summary{cursor:pointer;font-weight:600}
 footer{border-top:1px solid var(--hair);padding-top:16px;margin-top:12px;font-size:13px;color:var(--text2)}
 footer p{margin:0 0 8px}
 a{color:var(--series)}
+.hero{display:flex;align-items:center;gap:16px;color:var(--text)}
+.hero svg{flex:none;width:60px;height:60px}
+@media(max-width:480px){.hero{align-items:flex-start}.hero svg{width:44px;height:44px}}
+.intro{margin:14px 0 0;font-size:15px;max-width:720px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0 0}
+.step{border:1px solid var(--hair);border-radius:10px;padding:12px 14px;font-size:13.5px;color:var(--text2)}
+.step b{display:block;color:var(--text);font-size:14px;margin-bottom:2px}
+.plain{margin:0 0 4px;font-size:14.5px;color:var(--text)}
 .fade{opacity:.999}
 </style>
 </head>
 <body>
 <main class="wrap">
   <header>
-    <h1>Complaint triage: results</h1>
-    <p class="sub" id="sub"></p>
+    <div class="hero">
+      <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="3" y="6" width="42" height="32" rx="9" style="fill:var(--series)"/>
+        <path d="M13 37 L13 49 L27 37 Z" style="fill:var(--series)"/>
+        <rect x="12" y="15" width="26" height="4" rx="2" fill="#fff"/>
+        <rect x="12" y="23" width="19" height="4" rx="2" fill="#fff" opacity=".8"/>
+        <rect x="12" y="31" width="11" height="4" rx="2" fill="#fff" opacity=".6"/>
+        <circle cx="44" cy="39" r="9.5" style="fill:var(--surface);stroke:currentColor" stroke-width="3.2"/>
+        <line x1="51" y1="46" x2="57" y2="52" stroke="currentColor" stroke-width="3.8" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <h1>Complaint triage: results</h1>
+        <p class="sub" id="sub"></p>
+      </div>
+    </div>
+    <p class="intro">People write to financial regulators about money problems every day. Some of those letters describe fraud or identity theft and should not wait in the pile. This page shows how well a text model can help a person decide <b>what to read first</b>, tested on newer complaints than it learned from.</p>
+    <div class="steps">
+      <div class="step"><b>1. Score</b>The model reads each complaint and gives it a score.</div>
+      <div class="step"><b>2. Sort</b>The highest-scored complaints go to the top of the pile.</div>
+      <div class="step"><b>3. A person decides</b>Staff read from the top. The score never decides anything by itself.</div>
+    </div>
   </header>
   <section class="tiles" id="tiles" aria-label="Headline numbers"></section>
 
   <section class="card">
     <h2>If staff read only the top-scored complaints</h2>
+    <p class="plain">Imagine reading just the top of the pile, sorted by the model's score. How many of those are really urgent?</p>
     <p class="note" id="n1"></p>
     <div class="chart" id="c1"></div>
   </section>
 
   <section class="card">
     <h2>What it costs to catch more</h2>
+    <p class="plain">The more urgent complaints you want to catch, the more of the pile you have to read.</p>
     <p class="note" id="n2"></p>
     <div class="chart" id="c2"></div>
   </section>
 
   <section class="card">
     <h2>Share of complaints labelled high risk, by month</h2>
+    <p class="plain">Did urgent complaints become more or less common over time?</p>
     <p class="note" id="n3"></p>
     <div class="chart" id="c3"></div>
   </section>
 
   <section class="card">
     <h2>By product group (test set)</h2>
+    <p class="plain">Some kinds of complaint are far more likely to be urgent than others.</p>
     <p class="note" id="n4"></p>
     <div id="prod"></div>
   </section>
@@ -239,8 +270,15 @@ function init() {
   [
     "Model: TF-IDF word features with logistic regression, trained on earlier complaints and tested on later ones. The flag cut-off was chosen on validation data and applied unchanged to the test data. Review tiers (top 2, 5, 10 percent) use cut-offs from validation data.",
     "Limits: US data, not UK regulation. Labels are our own rule applied to the Issue and Sub-issue the person picked, so they are a proxy for urgency, not a finding. Some false alarms are real fraud stories filed under another category. See the README.",
-    "This page is a web version of the results. A Power BI report built from the same files is described in powerbi/POWER_BI_GUIDE.md and is not built yet."
+    "This page is a web version of the results. A Power BI report built from the same files is described in powerbi/POWER_BI_GUIDE.md and is not built yet.",
+    "Data: public CFPB Consumer Complaint Database (consumerfinance.gov). An independent portfolio project by Ayush Zode, not affiliated with or endorsed by the CFPB."
   ].forEach(s => { const p = document.createElement("p"); p.textContent = s; f.appendChild(p); });
+  const links = document.createElement("p");
+  [["Try the live app", "https://cmjlpstakoskkgsxoegw2q.streamlit.app"], ["Code on GitHub", "https://github.com/ayushszode/cfpb-complaint-triage"]].forEach(([t, h], i) => {
+    if (i) links.appendChild(document.createTextNode("  ·  "));
+    const a = document.createElement("a"); a.href = h; a.target = "_blank"; a.rel = "noopener"; a.textContent = t; links.appendChild(a);
+  });
+  f.appendChild(links);
   build();
   let lastW = document.body.clientWidth, raf = 0;
   new ResizeObserver(() => { const w = document.body.clientWidth; if (w === lastW) return; lastW = w; cancelAnimationFrame(raf); raf = requestAnimationFrame(build); }).observe(document.body);
