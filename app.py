@@ -24,12 +24,12 @@ LOGO = (
     '<line x1="51" y1="46" x2="57" y2="52" stroke="#14213d" stroke-width="3.8" stroke-linecap="round"/>'
     '</svg>'
 )
-st.markdown(
-    f'<div style="display:flex;align-items:center;gap:16px;margin-bottom:4px">{LOGO}'
-    '<div><div style="font-size:2.3rem;font-weight:800;line-height:1.1;color:#14213d">Complaint triage</div>'
-    '<div style="color:#4a5b78;font-size:1.02rem;margin-top:4px">Read the urgent ones first.</div></div></div>',
-    unsafe_allow_html=True,
-)
+logo_col, title_col = st.columns([1, 11])
+with logo_col:
+    st.image(LOGO, width=64)
+with title_col:
+    st.title("Complaint triage")
+    st.caption("Read the urgent ones first.")
 st.write(
     "People write to financial regulators about money problems every day. Some of those letters describe "
     "fraud or identity theft and should not wait in the pile. This demo shows how a text model can help a "
@@ -46,27 +46,20 @@ for col, num, head, body in (
             st.markdown(f"**{num}. {head}**")
             st.caption(body)
 
-# Plain-English meaning and colour for each review tier (label text always shown, not colour alone).
+# Plain-English meaning for each review tier. The words carry the meaning; the callout colour only supports them.
 TIERS = {
-    "top_2pct": ("Read this one first", "#b42318", "#fdecea"),
-    "top_5pct": ("Read soon", "#b54708", "#fef3e2"),
-    "top_10pct": ("Worth a look", "#8a6a00", "#fdf6d8"),
-    "low": ("Can wait", "#3b5b8a", "#e8f0fb"),
-    "none": ("Routine", "#2f6b4f", "#e6f4ec"),
+    "top_2pct": ("Read this one first", st.error),
+    "top_5pct": ("Read soon", st.warning),
+    "top_10pct": ("Worth a look", st.warning),
+    "low": ("Can wait", st.info),
+    "none": ("Routine", st.success),
 }
 
 
 def tier_card(label, key, p_high):
-    """A coloured card that says in plain words what the tier means."""
-    words, ink, bg = TIERS[key if key in TIERS else "none"]
-    st.markdown(
-        f'<div style="border-left:6px solid {ink};background:{bg};border-radius:10px;padding:14px 18px;margin:6px 0 12px">'
-        f'<div style="font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:{ink};font-weight:700">'
-        f'Review priority: {label}</div>'
-        f'<div style="font-size:1.45rem;font-weight:800;color:#14213d">{words}</div>'
-        f'<div style="color:#4a5b78;font-size:.9rem">High-risk score {p_high:.2f}</div></div>',
-        unsafe_allow_html=True,
-    )
+    """A coloured callout that says in plain words what the tier means."""
+    words, show = TIERS[key if key in TIERS else "none"]
+    show(f"**{words}**  \nReview priority: {label}. High-risk score {p_high:.2f} (0 to 1).")
 
 
 def plain(text):
