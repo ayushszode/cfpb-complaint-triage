@@ -24,7 +24,7 @@ light or dark mode).
 |---|---|
 | Data prep, labelling, training, evaluation, tests (18) | Done, run on the real CFPB data. Results below, in `out/metrics.json` |
 | Web dashboard (`dashboard/index.html`) | Built and checked in a real browser (light, dark, phone width, hover, keyboard) |
-| Streamlit app (`app.py`) | The code paths run correctly against the real trained models (tested with a stand-in for Streamlit). The app has not been launched in a browser yet, so there are no screenshots |
+| Streamlit app (`app.py`) | Deployed on Streamlit Community Cloud from this repository and running (screenshot below). The code paths were also tested against the real trained models with a stand-in for Streamlit |
 | Power BI report | Not built. `powerbi/POWER_BI_GUIDE.md` has the data model, DAX and pages |
 
 ## How to run
@@ -81,11 +81,16 @@ The script prints the top issues in the high group so you can check they make se
 
 ## Streamlit app
 
+![Review queue tab of the Streamlit app](docs/app_review_queue.png)
+
+*The Review queue tab on the hosted app: the 200 highest-scoring test complaints, with the true label shown beside each score. The score ranks complaints; it is not a verdict.*
+
 `streamlit run app.py` has three tabs: rate a pasted complaint, a review queue of the highest-scoring test
 complaints, and how it works. Instead of a hard yes or no, the app shows a **review priority** (top 2%,
 top 5%, top 10%, low priority, not flagged) and what each tier achieved on the test set, because the model
 works best as a ranking. If the saved model cannot be loaded (usually a scikit-learn version difference),
-it says so and shows the retrain command.
+it says so and shows the retrain command. The hosted copy uses `requirements.txt` (scikit-learn pinned to the
+version the models were trained with) and `out/review_queue_test.csv`, the 1,000 highest-scoring test complaints.
 
 ## Power BI
 
