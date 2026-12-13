@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Complaint triage results (CFPB data)</title>
+<style>
+:root{color-scheme:light;--surface:#ffffff;--tile:#f5f5f5;--text:#1a1a1a;--text2:#666666;--grid:#e7e7e7;--axis:#c2c2c2;--series:#257de0;--hair:rgba(11,11,11,.10)}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){color-scheme:dark;--surface:#191919;--tile:#232323;--text:#efefef;--text2:#9c9c9c;--grid:#303030;--axis:#474747;--series:#338ced;--hair:rgba(255,255,255,.10)}}
+:root[data-theme="dark"]{color-scheme:dark;--surface:#191919;--tile:#232323;--text:#efefef;--text2:#9c9c9c;--grid:#303030;--axis:#474747;--series:#338ced;--hair:rgba(255,255,255,.10)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface);color:var(--text);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:920px;margin:0 auto;padding:28px 20px 48px}
+h1{font-size:24px;font-weight:600;margin:0 0 4px}
+h2{font-size:16px;font-weight:600;margin:0 0 2px}
+.sub,.note{color:var(--text2);margin:0 0 12px;font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:20px 0 28px}
+.tile{background:var(--tile);border-radius:8px;padding:14px 16px}
+.tile .l{font-size:13px;color:var(--text2)}
+.tile .v{font-size:28px;font-weight:600;line-height:1.2;margin:2px 0}
+.tile .d{font-size:13px;color:var(--text2)}
+.card{border-top:1px solid var(--hair);padding:20px 0 8px}
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;overflow:visible}
+svg text{font-family:inherit;fill:var(--text)}
+svg .s2{fill:var(--text2)}
+.tip{position:fixed;z-index:5;pointer-events:none;background:var(--surface);color:var(--text);border:1px solid var(--hair);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.12);max-width:260px;display:none}
+.tip .tv{font-weight:600;font-size:15px}
+.tip .t2{color:var(--text2)}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0 16px}
+th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--hair)}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--text2)}
+td.num{font-variant-numeric:tabular-nums}
+details{border-top:1px solid var(--hair);padding:14px 0}
+summary{cursor:pointer;font-weight:600}
+footer{border-top:1px solid var(--hair);padding-top:16px;margin-top:12px;font-size:13px;color:var(--text2)}
+footer p{margin:0 0 8px}
+a{color:var(--series)}
+.fade{opacity:.999}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>Complaint triage: results</h1>
+    <p class="sub" id="sub"></p>
+  </header>
+  <section class="tiles" id="tiles" aria-label="Headline numbers"></section>
+
+  <section class="card">
+    <h2>If staff read only the top-scored complaints</h2>
+    <p class="note" id="n1"></p>
+    <div class="chart" id="c1"></div>
+  </section>
+
+  <section class="card">
+    <h2>What it costs to catch more</h2>
+    <p class="note" id="n2"></p>
+    <div class="chart" id="c2"></div>
+  </section>
+
+  <section class="card">
+    <h2>Share of complaints labelled high risk, by month</h2>
+    <p class="note" id="n3"></p>
+    <div class="chart" id="c3"></div>
+  </section>
+
+  <section class="card">
+    <h2>By product group (test set)</h2>
+    <p class="note" id="n4"></p>
+    <div id="prod"></div>
+  </section>
+
+  <details>
+    <summary>Show the chart numbers as tables</summary>
+    <div id="tables"></div>
+  </details>
+
+  <footer id="foot"></footer>
+</main>
+<div class="tip" id="tip" role="status" aria-live="polite"></div>
+
+<script>
+const D = {"sample_n": 50000, "with_text": 702905, "label_share": 0.03008, "test_n": 7500, "test_range": "2 Feb to 31 Mar 2024", "base_rate": 0.025333333333333333, "review_queue": [{"label": "Top 2%", "read": 150, "precision": 0.26666666666666666, "lift": 10.53, "recall": 0.21052631578947367}, {"label": "Top 5%", "read": 375, "precision": 0.19466666666666665, "lift": 7.68, "recall": 0.38421052631578945}, {"label": "Top 10%", "read": 750, "precision": 0.128, "lift": 5.05, "recall": 0.5052631578947369}], "cost": [{"recall": 0.5, "flag_rate": 0.0904}, {"recall": 0.7, "flag_rate": 0.22146666666666667}, {"recall": 0.8, "flag_rate": 0.30946666666666667}, {"recall": 0.9, "flag_rate": 0.46266666666666667}], "train_share": 0.0319, "test_share": 0.0253, "keyword": {"flag_rate": 0.29746666666666666, "recall": 0.7052631578947368}, "same_rate_recall": 0.7894736842105263, "months": [{"short": "Nov 22", "long": "November 2022", "n": 2286, "high": 85, "share": 0.03718285214348206}, {"short": "Dec 22", "long": "December 2022", "n": 2508, "high": 81, "share": 0.03229665071770335}, {"short": "Jan 23", "long": "January 2023", "n": 2882, "high": 112, "share": 0.0388619014573213}, {"short": "Feb 23", "long": "February 2023", "n": 2502, "high": 78, "share": 0.03117505995203837}, {"short": "Mar 23", "long": "March 2023", "n": 2902, "high": 99, "share": 0.034114403859407304}, {"short": "Apr 23", "long": "April 2023", "n": 2576, "high": 76, "share": 0.029503105590062112}, {"short": "May 23", "long": "May 2023", "n": 2887, "high": 94, "share": 0.03255975060616557}, {"short": "Jun 23", "long": "June 2023", "n": 2864, "high": 102, "share": 0.0356145251396648}, {"short": "Jul 23", "long": "July 2023", "n": 2825, "high": 100, "share": 0.035398230088495575}, {"short": "Aug 23", "long": "August 2023", "n": 3366, "high": 111, "share": 0.03297682709447415}, {"short": "Sep 23", "long": "September 2023", "n": 3003, "high": 73, "share": 0.024309024309024308}, {"short": "Oct 23", "long": "October 2023", "n": 3082, "high": 71, "share": 0.023036988968202467}, {"short": "Nov 23", "long": "November 2023", "n": 2717, "high": 72, "share": 0.026499815973500183}, {"short": "Dec 23", "long": "December 2023", "n": 2838, "high": 68, "share": 0.023960535588442564}, {"short": "Jan 24", "long": "January 2024", "n": 3079, "high": 91, "share": 0.029555050341019812}, {"short": "Feb 24", "long": "February 2024", "n": 3376, "high": 97, "share": 0.028732227488151657}, {"short": "Mar 24", "long": "March 2024", "n": 4307, "high": 94, "share": 0.02182493615045275}], "products": [{"name": "credit_reporting", "n": 5440, "high": 37, "flagged": 2177}, {"name": "debt_collection", "n": 794, "high": 89, "flagged": 555}, {"name": "cards", "n": 468, "high": 0, "flagged": 230}, {"name": "bank_accounts", "n": 274, "high": 0, "flagged": 170}, {"name": "loans", "n": 260, "high": 3, "flagged": 126}, {"name": "mortgage", "n": 128, "high": 0, "flagged": 63}, {"name": "money_transfer", "n": 121, "high": 59, "flagged": 105}, {"name": "other", "n": 15, "high": 2, "flagged": 14}]};
+const NS = "http://www.w3.org/2000/svg";
+const fmtN = n => Number(n).toLocaleString("en-GB");
+const pct = (x, d = 1) => (x * 100).toFixed(d) + "%";
+const q = new URLSearchParams(location.search);
+if (q.get("theme") === "dark" || q.get("theme") === "light") document.documentElement.dataset.theme = q.get("theme");
+
+function el(name, attrs, parent) {
+  const e = document.createElementNS(NS, name);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function text(parent, x, y, str, attrs) {
+  const t = el("text", Object.assign({x, y}, attrs || {}), parent);
+  t.textContent = str;
+  return t;
+}
+const tip = document.getElementById("tip");
+function showTip(clientX, clientY, title, value, lines) {
+  tip.replaceChildren();
+  const a = document.createElement("div"); a.className = "t2"; a.textContent = title;
+  const b = document.createElement("div"); b.className = "tv"; b.textContent = value;
+  tip.append(a, b);
+  (lines || []).forEach(s => { const d = document.createElement("div"); d.className = "t2"; d.textContent = s; tip.appendChild(d); });
+  tip.style.display = "block";
+  const r = tip.getBoundingClientRect();
+  let x = clientX + 14, y = clientY + 14;
+  if (x + r.width > innerWidth - 8) x = clientX - r.width - 14;
+  if (y + r.height > innerHeight - 8) y = clientY - r.height - 14;
+  tip.style.left = Math.max(8, x) + "px"; tip.style.top = Math.max(8, y) + "px";
+}
+const hideTip = () => { tip.style.display = "none"; };
+
+function hbars(host, rows, o) {
+  host.replaceChildren();
+  const W = Math.max(280, host.clientWidth);
+  const left = Math.min(170, Math.round(W * 0.34)), right = 60;
+  const top = o.ref ? 30 : 10, rowH = 46, barH = 20, bottom = 30;
+  const H = top + rows.length * rowH + bottom;
+  const x = v => left + (W - left - right) * (v / o.max);
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": o.aria}, host);
+  svg.setAttribute("height", H);
+  o.ticks.forEach(t => {
+    el("line", {x1: x(t), x2: x(t), y1: top, y2: H - bottom, stroke: "var(--grid)", "stroke-width": 1}, svg);
+    text(svg, x(t), H - bottom + 18, o.fmtTick(t), {"text-anchor": "middle", "font-size": 12, class: "s2"});
+  });
+  el("line", {x1: x(0), x2: x(0), y1: top, y2: H - bottom, stroke: "var(--axis)", "stroke-width": 1}, svg);
+  rows.forEach((r, i) => {
+    const y = top + i * rowH + (rowH - barH) / 2, x0 = x(0), x1 = Math.max(x0 + 6, x(r.value)), rad = 4;
+    const g = el("g", {tabindex: 0, role: "img", "aria-label": `${r.label}: ${r.valueText}`}, svg);
+    text(g, left - 12, y + barH / 2 - 7, r.label, {"text-anchor": "end", "font-size": 13, "font-weight": 600});
+    text(g, left - 12, y + barH / 2 + 9, r.sub, {"text-anchor": "end", "font-size": 12, class: "s2"});
+    const bar = el("path", {d: `M${x0},${y} H${x1 - rad} a${rad},${rad} 0 0 1 ${rad},${rad} V${y + barH - rad} a${rad},${rad} 0 0 1 ${-rad},${rad} H${x0} Z`, fill: "var(--series)"}, g);
+    text(g, x1 + 8, y + barH / 2 + 4.5, r.valueText, {"font-size": 13, "font-weight": 600});
+    const hit = el("rect", {x: 0, y: y - 12, width: W, height: barH + 24, fill: "transparent"}, g);
+    const on = e => { bar.setAttribute("opacity", ".8"); showTip(e.clientX, e.clientY, r.tipTitle, r.valueText, r.tipLines); };
+    hit.addEventListener("pointermove", on);
+    hit.addEventListener("pointerleave", () => { bar.setAttribute("opacity", "1"); hideTip(); });
+    g.addEventListener("focus", () => { const b = bar.getBoundingClientRect(); on({clientX: b.right, clientY: b.top}); });
+    g.addEventListener("blur", () => { bar.setAttribute("opacity", "1"); hideTip(); });
+  });
+  if (o.ref) {
+    el("line", {x1: x(o.ref.value), x2: x(o.ref.value), y1: top - 6, y2: H - bottom, stroke: "var(--text2)", "stroke-width": 1.5, "stroke-dasharray": "6 4"}, svg);
+    text(svg, x(o.ref.value) + 6, 12, o.ref.label, {"font-size": 12, class: "s2"});
+  }
+}
+
+function lineChart(host, pts) {
+  host.replaceChildren();
+  const W = Math.max(280, host.clientWidth), H = 240;
+  const l = 44, r = 56, t = 16, b = 30, ymax = 0.04;
+  const x = i => l + (W - l - r) * (i / (pts.length - 1)), y = v => t + (H - t - b) * (1 - v / ymax);
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Monthly share of complaints labelled high risk, November 2022 to March 2024"}, host);
+  svg.setAttribute("height", H);
+  [0, 0.01, 0.02, 0.03, 0.04].forEach(v => {
+    el("line", {x1: l, x2: W - r, y1: y(v), y2: y(v), stroke: v === 0 ? "var(--axis)" : "var(--grid)", "stroke-width": 1}, svg);
+    text(svg, l - 8, y(v) + 4, pct(v, 0), {"text-anchor": "end", "font-size": 12, class: "s2"});
+  });
+  const step = W < 480 ? 4 : 3;
+  pts.forEach((p, i) => { if (i % step === 0) text(svg, x(i), H - b + 18, p.short, {"text-anchor": "middle", "font-size": 12, class: "s2"}); });
+  el("path", {d: pts.map((p, i) => (i ? "L" : "M") + x(i) + "," + y(p.share)).join(" "), fill: "none", stroke: "var(--series)", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round"}, svg);
+  const last = pts[pts.length - 1];
+  el("circle", {cx: x(pts.length - 1), cy: y(last.share), r: 4, fill: "var(--series)", stroke: "var(--surface)", "stroke-width": 2}, svg);
+  text(svg, x(pts.length - 1) + 10, y(last.share) + 4, pct(last.share), {"font-size": 13, "font-weight": 600});
+  const cross = el("line", {y1: t, y2: H - b, stroke: "var(--axis)", "stroke-width": 1, visibility: "hidden"}, svg);
+  const dot = el("circle", {r: 4, fill: "var(--series)", stroke: "var(--surface)", "stroke-width": 2, visibility: "hidden"}, svg);
+  const hit = el("rect", {x: l, y: t, width: W - l - r, height: H - t - b, fill: "transparent"}, svg);
+  const at = e => {
+    const rect = svg.getBoundingClientRect(), px = (e.clientX - rect.left) * (W / rect.width);
+    const i = Math.max(0, Math.min(pts.length - 1, Math.round((px - l) / ((W - l - r) / (pts.length - 1)))));
+    const p = pts[i];
+    cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
+    dot.setAttribute("cx", x(i)); dot.setAttribute("cy", y(p.share)); dot.setAttribute("visibility", "visible");
+    showTip(e.clientX, e.clientY, p.long, pct(p.share), [`${fmtN(p.high)} of ${fmtN(p.n)} complaints`]);
+  };
+  hit.addEventListener("pointermove", at);
+  hit.addEventListener("pointerleave", () => { cross.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); hideTip(); });
+}
+
+function table(host, head, rows, caption) {
+  const t = document.createElement("table");
+  if (caption) { const c = document.createElement("caption"); c.textContent = caption; c.style.cssText = "text-align:left;font-weight:600;padding:6px 0"; t.appendChild(c); }
+  const thead = t.createTHead().insertRow();
+  head.forEach(h => { const th = document.createElement("th"); th.textContent = h; thead.appendChild(th); });
+  const tb = t.createTBody();
+  rows.forEach(r => { const tr = tb.insertRow(); r.forEach((v, i) => { const td = tr.insertCell(); td.textContent = v; if (i) td.className = "num"; }); });
+  host.appendChild(t);
+}
+
+function build() {
+  const rq = D.review_queue, base = D.base_rate;
+  hbars(document.getElementById("c1"), rq.map(r => ({
+    label: r.label, sub: fmtN(r.read) + " complaints", value: r.precision, valueText: pct(r.precision),
+    tipTitle: "Read the " + r.label.toLowerCase() + " by score",
+    tipLines: [`${r.lift.toFixed(1)} times better than reading at random`, `Finds ${pct(r.recall)} of all high-risk complaints`]
+  })), {max: 0.30, ticks: [0, 0.1, 0.2, 0.3], fmtTick: v => pct(v, 0), ref: {value: base, label: "Random reading: " + pct(base)},
+        aria: "Bar chart: share of complaints that are truly high risk when staff read the top 2, 5 and 10 percent by score"});
+  hbars(document.getElementById("c2"), D.cost.map(r => ({
+    label: "Catch " + Math.round(r.recall * 100) + "%", sub: "of high-risk ones", value: r.flag_rate, valueText: pct(r.flag_rate),
+    tipTitle: "To catch " + Math.round(r.recall * 100) + "% of high-risk complaints",
+    tipLines: [`Flag ${pct(r.flag_rate)} of all complaints (about ${fmtN(Math.round(r.flag_rate * D.test_n))} of ${fmtN(D.test_n)})`]
+  })), {max: 0.5, ticks: [0, 0.1, 0.2, 0.3, 0.4, 0.5], fmtTick: v => pct(v, 0),
+        aria: "Bar chart: share of all complaints that must be flagged to catch 50, 70, 80 and 90 percent of high-risk complaints"});
+  lineChart(document.getElementById("c3"), D.months);
+}
+
+function init() {
+  document.getElementById("sub").textContent =
+    `Test set: ${fmtN(D.test_n)} complaints received ${D.test_range}. US data from the public CFPB Consumer Complaint Database. A triage aid for a person to check, not a decision.`;
+  const tiles = document.getElementById("tiles");
+  [
+    ["Complaints analysed", fmtN(D.sample_n), `sampled from ${fmtN(D.with_text)} that have text`],
+    ["Labelled high risk", pct(D.label_share), "fraud, identity theft, unauthorised activity"],
+    ["High-risk caught, same flag rate", pct(D.same_rate_recall), `keyword rule: ${pct(D.keyword.recall)} (+${((D.same_rate_recall - D.keyword.recall) * 100).toFixed(1)} points)`],
+    ["Top 5% by score", pct(D.review_queue[1].precision), `truly high risk, against ${pct(D.base_rate)} at random`]
+  ].forEach(([l, v, d]) => {
+    const t = document.createElement("div"); t.className = "tile";
+    [["l", l], ["v", v], ["d", d]].forEach(([c, s]) => { const e = document.createElement("div"); e.className = c; e.textContent = s; t.appendChild(e); });
+    tiles.appendChild(t);
+  });
+  document.getElementById("n1").textContent = "Share of the complaints read that really are high risk, compared with reading at random. The dashed line is the random rate.";
+  document.getElementById("n2").textContent = `Flagging more complaints catches more of the high-risk ones, but most flags are false alarms. Same-size comparison: the keyword rule flags ${pct(D.keyword.flag_rate)} to catch ${pct(D.keyword.recall)}; the model catches ${pct(D.same_rate_recall)} at that flag rate.`;
+  document.getElementById("n3").textContent = "The label comes from the category the person picked on the CFPB form (our rule, so a proxy). Hover to read each month. The share drifts down over time (" + pct(D.train_share) + " in the training period, " + pct(D.test_share) + " in the test set), which lowers precision on the newest data.";
+  document.getElementById("n4").textContent = "Credit reporting is most of the complaints but almost none are high risk by this label, so a flag there is usually a false alarm. Money transfer is the opposite.";
+  const P = D.products, ph = ["Product group", "Complaints", "Truly high risk", "High-risk share", "Flagged at the 90% recall cut-off"];
+  const prow = P.map(p => [p.name.replace(/_/g, " "), fmtN(p.n), fmtN(p.high), pct(p.n ? p.high / p.n : 0), pct(p.n ? p.flagged / p.n : 0)]);
+  table(document.getElementById("prod"), ph, prow);
+  const T = document.getElementById("tables");
+  table(T, ["Reading the top", "Complaints read", "Truly high risk", "Times better than random", "All high-risk found"],
+    D.review_queue.map(r => [r.label, fmtN(r.read), pct(r.precision), r.lift.toFixed(1), pct(r.recall)]), "If staff read only the top-scored complaints");
+  table(T, ["Share of high-risk caught", "Share of all complaints flagged"], D.cost.map(r => [pct(r.recall, 0), pct(r.flag_rate)]), "What it costs to catch more");
+  table(T, ["Month", "Complaints", "Labelled high risk", "Share"], D.months.map(m => [m.long, fmtN(m.n), fmtN(m.high), pct(m.share)]), "Share labelled high risk, by month");
+  const f = document.getElementById("foot");
+  [
+    "Model: TF-IDF word features with logistic regression, trained on earlier complaints and tested on later ones. The flag cut-off was chosen on validation data and applied unchanged to the test data. Review tiers (top 2, 5, 10 percent) use cut-offs from validation data.",
+    "Limits: US data, not UK regulation. Labels are our own rule applied to the Issue and Sub-issue the person picked, so they are a proxy for urgency, not a finding. Some false alarms are real fraud stories filed under another category. See the README.",
+    "This page is a web version of the results. A Power BI report built from the same files is described in powerbi/POWER_BI_GUIDE.md and is not built yet."
+  ].forEach(s => { const p = document.createElement("p"); p.textContent = s; f.appendChild(p); });
+  build();
+  let lastW = document.body.clientWidth, raf = 0;
+  new ResizeObserver(() => { const w = document.body.clientWidth; if (w === lastW) return; lastW = w; cancelAnimationFrame(raf); raf = requestAnimationFrame(build); }).observe(document.body);
+}
+init();
+</script>
+</body>
+</html>

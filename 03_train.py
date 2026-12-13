@@ -17,11 +17,12 @@ import os
 
 import joblib
 import pandas as pd
+import sklearn
 from sklearn.metrics import (average_precision_score, classification_report,
                              confusion_matrix, f1_score)
 
 from triage.modeling import (binary_report, build_pipeline, chronological_split,
-                             clean_text, keyword_baseline, pick_threshold, ranking_report,
+                             clean_text, keyword_baseline, pick_threshold, queue_cutoffs, ranking_report,
                              recall_at_flag_rate, top_terms)
 
 SNIP = 300
@@ -117,7 +118,9 @@ def main():
     joblib.dump(prod, os.path.join(a.models_dir, "product_model.joblib"))
     with open(os.path.join(a.models_dir, "threshold.json"), "w") as f:
         json.dump({"threshold": threshold, "target_recall": a.target_recall,
-                   "classes": classes}, f, indent=2)
+                   "classes": classes,
+                   "queue_cutoffs": queue_cutoffs(p_val), "queue_cutoffs_chosen_on": "validation",
+                   "sklearn_version": sklearn.__version__}, f, indent=2)
     with open(os.path.join(a.out_dir, "metrics.json"), "w") as f:
         json.dump(metrics, f, indent=2)
 

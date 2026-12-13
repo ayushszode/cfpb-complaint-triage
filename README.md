@@ -9,14 +9,23 @@ question). It is a triage aid for a person to check, not a tool that decides leg
 - **Two outputs per complaint:** a risk group (high / medium / low) and a product group.
 - **Method:** keyword baseline vs TF-IDF + logistic regression. Trained on earlier complaints,
   tested on later ones. The flag cut-off is chosen on validation data and applied unchanged to test data.
-- **Outputs:** metrics, error examples, a Streamlit app, and files for a Power BI report.
+- **Outputs:** metrics, error examples, a web dashboard, a Streamlit app, and files for a Power BI report.
+
+![Project overview](docs/pipeline.png)
+
+![Results dashboard](docs/dashboard.png)
+
+The dashboard is a single web page: open `dashboard/index.html` in a browser (it works offline and follows
+light or dark mode).
 
 ## Status
 
-- Data prep, labelling, training, evaluation and the tests are done and were run on the real CFPB data
-  (results below, in `out/metrics.json`).
-- `app.py` (Streamlit) and `powerbi/POWER_BI_GUIDE.md` (Power BI data model, DAX, report pages) are
-  included. The app has only been syntax-checked so far, and the Power BI report is not built yet.
+| Part | State |
+|---|---|
+| Data prep, labelling, training, evaluation, tests (18) | Done, run on the real CFPB data. Results below, in `out/metrics.json` |
+| Web dashboard (`dashboard/index.html`) | Built and checked in a real browser (light, dark, phone width, hover, keyboard) |
+| Streamlit app (`app.py`) | The code paths run correctly against the real trained models (tested with a stand-in for Streamlit). The app has not been launched in a browser yet, so there are no screenshots |
+| Power BI report | Not built. `powerbi/POWER_BI_GUIDE.md` has the data model, DAX and pages |
 
 ## How to run
 
@@ -34,8 +43,9 @@ python 02_label.py --input out/sample.csv.gz --mapping out/issue_mapping_templat
 # 3. Train, evaluate and export
 python 03_train.py --labelled out/labelled.csv.gz --out-dir out --models-dir models
 
-# 4. Run the app
+# 4. Run the app, and rebuild the web dashboard from the result files
 streamlit run app.py
+python dashboard/build_dashboard.py
 
 # Tests (use made-up data, not real complaints)
 python -m pytest
@@ -66,7 +76,15 @@ The script prints the top issues in the high group so you can check they make se
 | `out/error_examples.csv` | missed high-risk complaints and false alarms. Read these |
 | `out/scored_complaints.csv` | every complaint with its score and flag (Power BI fact table). Generated, not in the repo |
 | `out/monthly_summary.csv` | counts by month, split and product group |
-| `models/*.joblib`, `models/threshold.json` | trained models and the flag cut-off. The `.joblib` files are generated, not in the repo |
+| `models/*.joblib`, `models/threshold.json` | trained models (about 10 MB), the flag cut-off and the review-tier cut-offs |
+
+## Streamlit app
+
+`streamlit run app.py` has three tabs: rate a pasted complaint, a review queue of the highest-scoring test
+complaints, and how it works. Instead of a hard yes or no, the app shows a **review priority** (top 2%,
+top 5%, top 10%, low priority, not flagged) and what each tier achieved on the test set, because the model
+works best as a ranking. If the saved model cannot be loaded (usually a scikit-learn version difference),
+it says so and shows the retrain command.
 
 ## Power BI
 

@@ -142,3 +142,12 @@ def recall_at_flag_rate(y_true, p, flag_rate):
     k = max(1, int(round(len(y) * flag_rate)))
     order = np.argsort(-np.asarray(p, dtype=float), kind="stable")
     return float(y[order][:k].sum() / max(y.sum(), 1))
+
+
+def queue_cutoffs(p, shares=(0.02, 0.05, 0.10)):
+    """Score cut-offs so the top X% of complaints score at or above them.
+
+    Compute these on VALIDATION scores (never test scores), then use them unchanged.
+    """
+    p = np.asarray(p, dtype=float)
+    return {f"top_{int(round(s * 100))}pct": float(np.quantile(p, 1 - s)) for s in shares}

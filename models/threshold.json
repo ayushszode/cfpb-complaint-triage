@@ -5,5 +5,12 @@
     "high",
     "low",
     "medium"
-  ]
+  ],
+  "queue_cutoffs": {
+    "top_2pct": 0.6415255625580293,
+    "top_5pct": 0.43660127761796524,
+    "top_10pct": 0.27616034385578075
+  },
+  "queue_cutoffs_chosen_on": "validation",
+  "sklearn_version": "1.9.1"
 }

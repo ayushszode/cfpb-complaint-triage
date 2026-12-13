@@ -25,3 +25,12 @@ def test_recall_at_flag_rate():
     y, p = _toy()
     assert recall_at_flag_rate(y, p, 0.1) == 0.5
     assert recall_at_flag_rate(y, p, 0.4) == 1.0
+
+
+def test_queue_cutoffs_pick_top_shares():
+    from triage.modeling import queue_cutoffs
+    p = np.arange(1, 101) / 100.0           # scores 0.01 ... 1.00
+    cuts = queue_cutoffs(p, shares=(0.05, 0.10))
+    assert (p >= cuts["top_5pct"]).sum() in (5, 6)
+    assert (p >= cuts["top_10pct"]).sum() in (10, 11)
+    assert cuts["top_5pct"] > cuts["top_10pct"]

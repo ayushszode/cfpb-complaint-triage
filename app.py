@@ -27,6 +27,27 @@ def load_models():
 
 
 @st.cache_data
+def load_test_results():
+    """Test-set results from 03_train.py, used to explain what each priority tier means."""
+    path = os.path.join(OUT, "metrics.json")
+    if not os.path.exists(path):
+        return {}
+    with open(path) as f:
+        return json.load(f).get("ranking_test", {}).get("review_queue", {})
+
+
+def priority(p_high, meta):
+    """Turn a score into a review tier. Cut-offs were chosen on validation data."""
+    cuts = meta.get("queue_cutoffs", {})
+    for key, label in (("top_2pct", "Top 2%"), ("top_5pct", "Top 5%"), ("top_10pct", "Top 10%")):
+        if key in cuts and p_high >= cuts[key]:
+            return label, key
+    if p_high >= meta["threshold"]:
+        return "Low priority", None
+    return "Not flagged", None
+
+
+@st.cache_data
 def load_scored():
     path = os.path.join(OUT, "scored_complaints.csv")
     return pd.read_csv(path, parse_dates=["date_received"]) if os.path.exists(path) else None
@@ -36,9 +57,14 @@ if not os.path.exists(os.path.join(MODELS, "risk_model.joblib")):
     st.error("No trained model found. Run 03_train.py first.")
     st.stop()
 
-risk, prod, meta = load_models()
+try:
+    risk, prod, meta = load_models()
+except Exception as err:  # most often: scikit-learn version differs from the one used to train
+    st.error("The saved model could not be loaded. Retrain it (about 2 minutes) with: "
+             "python 03_train.py --labelled out/labelled.csv.gz --out-dir out --models-dir models")
+    st.caption(f"Details: {type(err).__name__}: {err}")
+    st.stop()
 classes = list(meta["classes"])
-threshold = meta["threshold"]
 
 tab1, tab2, tab3 = st.tabs(["Rate a complaint", "Review queue", "How it works and limits"])
 
@@ -59,15 +85,25 @@ with tab1:
         cleaned = clean_text(text)
         probs = dict(zip(classes, risk.predict_proba([cleaned])[0]))
         p_high = probs["high"]
-        flagged = p_high >= threshold
+        tier, tier_key = priority(p_high, meta)
         c1, c2, c3 = st.columns(3)
         c1.metric("High-risk score", f"{p_high:.2f}")
-        c2.metric("Flag for review", "Yes" if flagged else "No")
+        c2.metric("Review priority", tier)
         c3.metric("Likely product group", prod.predict([cleaned])[0].replace("_", " "))
         st.write("Score by group:",
                  {k: round(float(v), 3) for k, v in probs.items()})
-        st.caption(f"Flag cut-off: {threshold:.2f} (chosen on validation data to catch about "
-                   f"{int(meta['target_recall'] * 100)}% of high-risk complaints).")
+        results = load_test_results().get(tier_key) if tier_key else None
+        if results:
+            st.caption(f"On the test set, complaints in the {tier.lower()} by score were truly high risk "
+                       f"{results['precision'] * 100:.0f}% of the time "
+                       f"({results['lift_vs_random']:.1f} times better than reading at random).")
+        elif tier == "Low priority":
+            st.caption(f"Above the cut-off that catches about {int(meta['target_recall'] * 100)}% of "
+                       "high-risk complaints, but outside the top 10%. Most complaints at this level "
+                       "are not high risk.")
+        else:
+            st.caption("Below the flag cut-off.")
+        st.caption("The score ranks complaints for a person to review. It is not a decision.")
         st.subheader("Words that raised the high-risk score")
         words = contributions(risk, text, "high")
         if len(words):
@@ -90,7 +126,7 @@ with tab2:
         view = view.sort_values("p_high", ascending=False).head(200)
         st.write(f"Showing the {len(view)} highest-scoring test complaints.")
         st.dataframe(view[["p_high", "product_group", "issue", "risk_true", "narrative_snippet"]],
-                     use_container_width=True, hide_index=True)
+                     hide_index=True)
 
 with tab3:
     st.markdown(

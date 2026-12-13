@@ -2,7 +2,6 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 # generated or very large: recreate with the run order in the README
-*.joblib
 out/sample.csv.gz
 out/labelled.csv.gz
 out/scored_complaints.csv
