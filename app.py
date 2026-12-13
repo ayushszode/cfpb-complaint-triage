@@ -11,10 +11,69 @@ from triage.modeling import clean_text, contributions
 MODELS = "models"
 OUT = "out"
 
-st.set_page_config(page_title="Complaint triage", layout="wide")
-st.title("Complaint triage")
-st.caption("Ranks consumer financial complaints so a person can review the riskiest first. "
-           "It is a triage aid, not a legal decision.")
+st.set_page_config(page_title="Complaint triage", page_icon="📬", layout="wide")
+
+LOGO = (
+    '<svg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+    '<rect x="3" y="6" width="42" height="32" rx="9" fill="#1f6feb"/>'
+    '<path d="M13 37 L13 49 L27 37 Z" fill="#1f6feb"/>'
+    '<rect x="12" y="15" width="26" height="4" rx="2" fill="#fff"/>'
+    '<rect x="12" y="23" width="19" height="4" rx="2" fill="#fff" opacity=".8"/>'
+    '<rect x="12" y="31" width="11" height="4" rx="2" fill="#fff" opacity=".6"/>'
+    '<circle cx="44" cy="39" r="9.5" fill="#fff" stroke="#14213d" stroke-width="3.2"/>'
+    '<line x1="51" y1="46" x2="57" y2="52" stroke="#14213d" stroke-width="3.8" stroke-linecap="round"/>'
+    '</svg>'
+)
+st.markdown(
+    f'<div style="display:flex;align-items:center;gap:16px;margin-bottom:4px">{LOGO}'
+    '<div><div style="font-size:2.3rem;font-weight:800;line-height:1.1;color:#14213d">Complaint triage</div>'
+    '<div style="color:#4a5b78;font-size:1.02rem;margin-top:4px">Read the urgent ones first.</div></div></div>',
+    unsafe_allow_html=True,
+)
+st.write(
+    "People write to financial regulators about money problems every day. Some of those letters describe "
+    "fraud or identity theft and should not wait in the pile. This demo shows how a text model can help a "
+    "person decide **what to read first**. It never decides anything by itself."
+)
+s1, s2, s3 = st.columns(3)
+for col, num, head, body in (
+    (s1, "1", "Pick or paste a complaint", "Use an example, or paste your own text (no real personal details)."),
+    (s2, "2", "See its review priority", "The model scores how much it looks like a fraud or identity-theft complaint."),
+    (s3, "3", "A person decides", "The score only orders the pile. Every flagged complaint still needs a human."),
+):
+    with col:
+        with st.container(border=True):
+            st.markdown(f"**{num}. {head}**")
+            st.caption(body)
+
+# Plain-English meaning and colour for each review tier (label text always shown, not colour alone).
+TIERS = {
+    "top_2pct": ("Read this one first", "#b42318", "#fdecea"),
+    "top_5pct": ("Read soon", "#b54708", "#fef3e2"),
+    "top_10pct": ("Worth a look", "#8a6a00", "#fdf6d8"),
+    "low": ("Can wait", "#3b5b8a", "#e8f0fb"),
+    "none": ("Routine", "#2f6b4f", "#e6f4ec"),
+}
+
+
+def tier_card(label, key, p_high):
+    """A coloured card that says in plain words what the tier means."""
+    words, ink, bg = TIERS[key if key in TIERS else "none"]
+    st.markdown(
+        f'<div style="border-left:6px solid {ink};background:{bg};border-radius:10px;padding:14px 18px;margin:6px 0 12px">'
+        f'<div style="font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:{ink};font-weight:700">'
+        f'Review priority: {label}</div>'
+        f'<div style="font-size:1.45rem;font-weight:800;color:#14213d">{words}</div>'
+        f'<div style="color:#4a5b78;font-size:.9rem">High-risk score {p_high:.2f}</div></div>',
+        unsafe_allow_html=True,
+    )
+
+
+def plain(text):
+    """Escape characters Streamlit would read as formatting (for example $ becomes maths)."""
+    for ch in "\\`*_{}[]()#+!$<>|~":
+        text = text.replace(ch, "\\" + ch)
+    return text
 
 
 @st.cache_resource
@@ -43,8 +102,8 @@ def priority(p_high, meta):
         if key in cuts and p_high >= cuts[key]:
             return label, key
     if p_high >= meta["threshold"]:
-        return "Low priority", None
-    return "Not flagged", None
+        return "Low priority", "low"
+    return "Not flagged", "none"
 
 
 @st.cache_data
@@ -82,33 +141,33 @@ with tab1:
         "General question": "I would like to know how to update my address and what documents "
                             "I need to send to your office.",
     }
-    choice = st.selectbox("Example", list(examples))
+    choice = st.selectbox("Try an example", list(examples))
     text = st.text_area("Complaint text", value=examples[choice], height=180,
                         placeholder="Paste a consumer complaint here")
-    if st.button("Rate complaint") and text.strip():
+    if st.button("Rate complaint", type="primary") and text.strip():
         cleaned = clean_text(text)
         probs = dict(zip(classes, risk.predict_proba([cleaned])[0]))
         p_high = probs["high"]
         tier, tier_key = priority(p_high, meta)
-        c1, c2, c3 = st.columns(3)
-        c1.metric("High-risk score", f"{p_high:.2f}")
-        c2.metric("Review priority", tier)
-        c3.metric("Likely product group", prod.predict([cleaned])[0].replace("_", " "))
-        st.write("Score by group:",
-                 {k: round(float(v), 3) for k, v in probs.items()})
-        results = load_test_results().get(tier_key) if tier_key else None
+        tier_card(tier, tier_key, p_high)
+        c1, c2 = st.columns(2)
+        c1.metric("Likely product group", prod.predict([cleaned])[0].replace("_", " "))
+        c2.metric("High-risk score (0 to 1)", f"{p_high:.2f}")
+        with st.expander("Score for each risk group"):
+            st.write({k: round(float(v), 3) for k, v in probs.items()})
+        results = load_test_results().get(tier_key) if tier_key in ("top_2pct", "top_5pct", "top_10pct") else None
         if results:
             st.caption(f"On the test set, complaints in the {tier.lower()} by score were truly high risk "
                        f"{results['precision'] * 100:.0f}% of the time "
                        f"({results['lift_vs_random']:.1f} times better than reading at random).")
-        elif tier == "Low priority":
+        elif tier_key == "low":
             st.caption(f"Above the cut-off that catches about {int(meta['target_recall'] * 100)}% of "
                        "high-risk complaints, but outside the top 10%. Most complaints at this level "
                        "are not high risk.")
         else:
             st.caption("Below the flag cut-off.")
         st.caption("The score ranks complaints for a person to review. It is not a decision.")
-        st.subheader("Words that raised the high-risk score")
+        st.subheader("Which words pushed the score up")
         words = contributions(risk, text, "high")
         if len(words):
             st.bar_chart(words.set_index("term"))
@@ -128,24 +187,46 @@ with tab2:
         if only_flagged:
             view = view[view["flagged"] == 1]
         view = view.sort_values("p_high", ascending=False).head(200)
-        st.write(f"Showing the {len(view)} highest-scoring test complaints.")
+        st.write(f"Showing the {len(view)} highest-scoring test complaints. "
+                 "These are real public complaints from the part of the data the model never trained on.")
+        st.markdown("#### The first five a reviewer would open")
+        for _, row in view.head(5).iterrows():
+            with st.container(border=True):
+                st.markdown(f"**{plain(str(row['product_group']).replace('_', ' ').title())}: {plain(str(row['issue']))}**")
+                st.caption(f"Score {row['p_high']:.2f}. Category the consumer chose: {row['risk_true']} risk.")
+                st.markdown(plain(str(row["narrative_snippet"])))
+        st.markdown("#### Full list")
         st.dataframe(view[["p_high", "product_group", "issue", "risk_true", "narrative_snippet"]],
                      hide_index=True)
+        st.caption("risk_true is our label, built from the category the consumer picked. It is a proxy, "
+                   "not a finding that fraud happened.")
 
 with tab3:
-    st.markdown(
-        """
-**Data:** public CFPB Consumer Complaint Database (US). Only complaints where the consumer
-chose to share their text are used.
+    a, b = st.columns(2)
+    with a:
+        with st.container(border=True):
+            st.markdown("**Where the data comes from**")
+            st.write("The public Consumer Complaint Database of the US Consumer Financial Protection Bureau. "
+                     "Only complaints where the consumer chose to share their text are used.")
+        with st.container(border=True):
+            st.markdown("**How the model reads a complaint**")
+            st.write("It counts words and short phrases (TF-IDF) and weighs them with logistic regression, "
+                     "compared against a simple keyword rule. It is trained on earlier complaints and tested "
+                     "on later ones.")
+    with b:
+        with st.container(border=True):
+            st.markdown("**What “high risk” means here**")
+            st.write("Our own definition: fraud, scam, identity theft or unauthorised activity, taken from the "
+                     "product and issue the consumer selected. It is a stand-in for urgency, not a legal finding.")
+        with st.container(border=True):
+            st.markdown("**What it cannot do**")
+            st.write("It is a ranking aid, not a fraud detector. Data is US, not UK regulation. Texts have "
+                     "redaction marks, and results depend on how the labels were defined. A person should check "
+                     "every flagged complaint.")
 
-**Labels:** the risk group (high, medium, low) is *our definition*, built from the product and
-issue fields the consumer selected. It is a proxy for urgency, not a legal finding.
-
-**Model:** TF-IDF word features with logistic regression, compared with a simple keyword rule.
-Trained on earlier complaints and tested on later ones. The flag cut-off is chosen on
-validation data and then applied unchanged to the test data.
-
-**Limits:** US data, not UK regulation. The text has redaction marks. Results depend on how the
-labels were defined. A person should check every flagged complaint.
-        """
-    )
+st.divider()
+st.caption(
+    "Data: public CFPB Consumer Complaint Database (consumerfinance.gov). An independent portfolio project by "
+    "Ayush Zode, not affiliated with or endorsed by the CFPB. Demo only: not for real complaints. "
+    "[Code on GitHub](https://github.com/ayushszode/cfpb-complaint-triage)"
+)
