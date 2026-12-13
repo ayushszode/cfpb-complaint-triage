@@ -1,0 +1,211 @@
+{
+  "settings": {
+    "min_df": 5,
+    "C": 1.0,
+    "target_recall": 0.9,
+    "seed": 42
+  },
+  "rows": {
+    "train": 35000,
+    "validation": 7500,
+    "test": 7500
+  },
+  "date_ranges": {
+    "train": [
+      "2022-11-01",
+      "2023-11-15"
+    ],
+    "validation": [
+      "2023-11-15",
+      "2024-02-02"
+    ],
+    "test": [
+      "2024-02-02",
+      "2024-03-31"
+    ]
+  },
+  "ranking_test": {
+    "base_rate": 0.0253,
+    "review_queue": {
+      "top_2pct": {
+        "complaints_read": 150,
+        "precision": 0.2667,
+        "lift_vs_random": 10.53,
+        "recall": 0.2105
+      },
+      "top_5pct": {
+        "complaints_read": 375,
+        "precision": 0.1947,
+        "lift_vs_random": 7.68,
+        "recall": 0.3842
+      },
+      "top_10pct": {
+        "complaints_read": 750,
+        "precision": 0.128,
+        "lift_vs_random": 5.05,
+        "recall": 0.5053
+      }
+    },
+    "flag_rate_for_recall": {
+      "recall_50": 0.0904,
+      "recall_70": 0.2215,
+      "recall_80": 0.3095,
+      "recall_90": 0.4627
+    },
+    "keyword_rule": {
+      "flag_rate": 0.2975,
+      "recall": 0.7053
+    },
+    "model_recall_at_same_flag_rate_as_keyword_rule": 0.7895
+  },
+  "risk_share": {
+    "train": {
+      "medium": 0.8855,
+      "low": 0.0827,
+      "high": 0.0319
+    },
+    "test": {
+      "medium": 0.888,
+      "low": 0.0867,
+      "high": 0.0253
+    }
+  },
+  "threshold": {
+    "value": 0.0537,
+    "chosen_on": "validation",
+    "target_recall": 0.9
+  },
+  "risk_multiclass_test": {
+    "macro_f1": 0.5676,
+    "report": {
+      "high": {
+        "precision": 0.19086021505376344,
+        "recall": 0.3736842105263158,
+        "f1-score": 0.2526690391459075,
+        "support": 190.0
+      },
+      "low": {
+        "precision": 0.43088655862726405,
+        "recall": 0.6953846153846154,
+        "f1-score": 0.5320776927604474,
+        "support": 650.0
+      },
+      "medium": {
+        "precision": 0.9618358282612272,
+        "recall": 0.877927927927928,
+        "f1-score": 0.9179684433629013,
+        "support": 6660.0
+      },
+      "accuracy": 0.8493333333333334,
+      "macro avg": {
+        "precision": 0.5278608673140849,
+        "recall": 0.6489989179462864,
+        "f1-score": 0.567571725089752,
+        "support": 7500.0
+      },
+      "weighted avg": {
+        "precision": 0.8962888426916945,
+        "recall": 0.8493333333333334,
+        "f1-score": 0.8676703267371914,
+        "support": 7500.0
+      }
+    }
+  },
+  "high_risk_test": {
+    "keyword_baseline": {
+      "precision": 0.0601,
+      "recall": 0.7053,
+      "f1": 0.1107,
+      "flag_rate": 0.2975,
+      "true_positives": 134,
+      "false_positives": 2097,
+      "false_negatives": 56
+    },
+    "model_at_argmax": {
+      "precision": 0.1909,
+      "recall": 0.3737,
+      "f1": 0.2527,
+      "flag_rate": 0.0496,
+      "true_positives": 71,
+      "false_positives": 301,
+      "false_negatives": 119
+    },
+    "model_at_tuned_threshold": {
+      "precision": 0.0494,
+      "recall": 0.8947,
+      "f1": 0.0937,
+      "flag_rate": 0.4587,
+      "true_positives": 170,
+      "false_positives": 3270,
+      "false_negatives": 20
+    },
+    "pr_auc_model": 0.205
+  },
+  "product_group_test": {
+    "accuracy": 0.8316,
+    "macro_f1": 0.6251,
+    "report": {
+      "bank_accounts": {
+        "precision": 0.7204968944099379,
+        "recall": 0.8467153284671532,
+        "f1-score": 0.7785234899328859,
+        "support": 274.0
+      },
+      "cards": {
+        "precision": 0.5915492957746479,
+        "recall": 0.8076923076923077,
+        "f1-score": 0.6829268292682927,
+        "support": 468.0
+      },
+      "credit_reporting": {
+        "precision": 0.9296647936446425,
+        "recall": 0.881985294117647,
+        "f1-score": 0.9051976228657673,
+        "support": 5440.0
+      },
+      "debt_collection": {
+        "precision": 0.5775749674054759,
+        "recall": 0.5579345088161209,
+        "f1-score": 0.5675848814862268,
+        "support": 794.0
+      },
+      "loans": {
+        "precision": 0.5971428571428572,
+        "recall": 0.8038461538461539,
+        "f1-score": 0.6852459016393443,
+        "support": 260.0
+      },
+      "money_transfer": {
+        "precision": 0.6551724137931034,
+        "recall": 0.628099173553719,
+        "f1-score": 0.6413502109704642,
+        "support": 121.0
+      },
+      "mortgage": {
+        "precision": 0.696551724137931,
+        "recall": 0.7890625,
+        "f1-score": 0.73992673992674,
+        "support": 128.0
+      },
+      "other": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 15.0
+      },
+      "accuracy": 0.8316,
+      "macro avg": {
+        "precision": 0.5960191182885745,
+        "recall": 0.6644169083116378,
+        "f1-score": 0.6250944595112151,
+        "support": 7500.0
+      },
+      "weighted avg": {
+        "precision": 0.8418565128871233,
+        "recall": 0.8316,
+        "f1-score": 0.8344454119057718,
+        "support": 7500.0
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+CCDB_Export_4_November_2022_through_August_2023.csv chunk 1: 200,000 rows read, 74,303 with text
+CCDB_Export_4_November_2022_through_August_2023.csv chunk 2: 400,000 rows read, 152,659 with text
+CCDB_Export_4_November_2022_through_August_2023.csv chunk 3: 600,000 rows read, 228,858 with text
+CCDB_Export_4_November_2022_through_August_2023.csv chunk 4: 800,000 rows read, 311,091 with text
+CCDB_Export_4_November_2022_through_August_2023.csv chunk 5: 987,495 rows read, 386,255 with text
+CCDB_Export_5_September_2023_through_March_2024.csv chunk 1: 200,000 rows read, 74,582 with text
+CCDB_Export_5_September_2023_through_March_2024.csv chunk 2: 400,000 rows read, 142,418 with text
+CCDB_Export_5_September_2023_through_March_2024.csv chunk 3: 600,000 rows read, 205,225 with text
+CCDB_Export_5_September_2023_through_March_2024.csv chunk 4: 800,000 rows read, 266,104 with text
+CCDB_Export_5_September_2023_through_March_2024.csv chunk 5: 945,532 rows read, 316,650 with text
+
+Done.
+Rows in file(s): 1,933,027; with text: 702,905
+Sample: 50,000 rows, 2022-11-01 to 2024-03-31
+Products: 14, issues: 85
+Saved: out/sample.csv.gz
+Saved: out/issue_mapping_template.csv

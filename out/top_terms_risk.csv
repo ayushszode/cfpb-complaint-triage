@@ -1,0 +1,76 @@
+class,term,weight
+high,identity,4.4049
+high,fraud,4.2867
+high,opened,4.1748
+high,freeze,4.0962
+high,scam,3.9848
+high,paypal,3.704
+high,card opened,3.5216
+high,collection,3.3912
+high,fraudulent,3.2401
+high,zelle,2.9612
+high,cash app,2.9172
+high,venmo,2.9042
+high,scammed,2.6995
+high,police,2.6429
+high,scammer,2.5753
+high,identity theft,2.5655
+high,theft,2.5387
+high,fraudulently,2.483
+high,fraud alert,2.4308
+high,genesis,2.3865
+high,money redacted,2.3863
+high,alert,2.3518
+high,redacted creditor,2.3464
+high,emails,2.2169
+high,destiny,2.1475
+low,card,2.7182
+low,denied,2.6304
+low,rewards,2.5129
+low,credit limit,2.4342
+low,bonus,2.3897
+low,bank,2.359
+low,business,2.3496
+low,chime,2.3173
+low,branch,2.2
+low,access,2.1503
+low,mohela,2.1297
+low,chase,2.1213
+low,limit,2.1176
+low,atm,2.0633
+low,transactions,1.9518
+low,froze account,1.8795
+low,locked,1.8477
+low,hold,1.8359
+low,wait,1.8126
+low,spending,1.788
+low,amex,1.7644
+low,stated,1.7319
+low,verify debt,1.6997
+low,information debt,1.6825
+low,years,1.6467
+medium,reporting,3.7425
+medium,inquiries,3.5121
+medium,transunion,3.1384
+medium,accounts,2.985
+medium,experian,2.8923
+medium,late,2.6981
+medium,equifax,2.6313
+medium,payment,2.4724
+medium,inaccurate,2.4404
+medium,credit report,2.2259
+medium,report,2.2119
+medium,redacted redacted,2.2027
+medium,paid,2.0975
+medium,credit,2.0857
+medium,balance,1.9999
+medium,items,1.982
+medium,closed,1.9337
+medium,remove,1.8989
+medium,information,1.8957
+medium,fcra,1.8893
+medium,incorrect,1.8741
+medium,payments,1.8244
+medium,addresses,1.8173
+medium,inquiry,1.7003
+medium,mortgage,1.6601

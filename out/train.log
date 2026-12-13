@@ -1,0 +1,12 @@
+train       35,000 rows  2022-11-01 to 2023-11-15
+validation   7,500 rows  2023-11-15 to 2024-02-02
+test         7,500 rows  2024-02-02 to 2024-03-31
+
+HIGH-RISK RESULTS ON TEST DATA (never used for training or the cut-off)
+  keyword_baseline           recall 0.705  precision 0.060  flag rate 0.297
+  model_at_argmax            recall 0.374  precision 0.191  flag rate 0.050
+  model_at_tuned_threshold   recall 0.895  precision 0.049  flag rate 0.459
+  PR-AUC (model): 0.205   cut-off: 0.054
+  Risk macro-F1: 0.5676   Product macro-F1: 0.6251
+
+Saved results to run/out/ and models to run/models/

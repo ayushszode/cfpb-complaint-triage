@@ -1,0 +1,9 @@
+{
+  "threshold": 0.05365475818608251,
+  "target_recall": 0.9,
+  "classes": [
+    "high",
+    "low",
+    "medium"
+  ]
+}
